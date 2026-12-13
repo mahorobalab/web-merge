@@ -108,4 +108,23 @@ describe('folderTreeBuilder', () => {
       'README.md',
     ]);
   });
+
+  it('orders folders first and keeps the input order for equivalent names', () => {
+    const paths = [
+      'alpha.txt',
+      'z-folder/file.txt',
+      'Eclair/éclair.txt',
+      'Eclair/eclair.txt',
+      'Eclair/z-child/file.txt',
+      'eclair/file.txt',
+    ];
+    const tree = buildFolderTree(paths.map((path) => ({
+      path,
+      name: path.split('/').pop()!,
+      status: 'identical',
+    })));
+
+    expect(tree.map((node) => node.name)).toEqual(['Eclair', 'eclair', 'z-folder', 'alpha.txt']);
+    expect(tree[0].children.map((node) => node.name)).toEqual(['z-child', 'éclair.txt', 'eclair.txt']);
+  });
 });

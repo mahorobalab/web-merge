@@ -17,6 +17,15 @@ export interface FolderTreeNode {
   children: FolderTreeNode[];
 }
 
+const compareNames = new Intl.Collator(undefined, { sensitivity: 'base' }).compare;
+
+function compareTreeNodes(a: FolderTreeNode, b: FolderTreeNode): number {
+  if (a.isFolder !== b.isFolder) {
+    return a.isFolder ? -1 : 1;
+  }
+  return compareNames(a.name, b.name);
+}
+
 /**
  * Extracts file extension without the leading dot.
  */
@@ -118,12 +127,7 @@ export function buildFolderTree(diffItems: DiffItem[]): FolderTreeNode[] {
     }
 
     // Sort: directories first, then alphabetical by name
-    node.children.sort((a, b) => {
-      if (a.isFolder !== b.isFolder) {
-        return a.isFolder ? -1 : 1;
-      }
-      return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-    });
+    node.children.sort(compareTreeNodes);
 
     // Derive directory status and date bounds from children
     let hasModified = false;
@@ -175,12 +179,7 @@ export function buildFolderTree(diffItems: DiffItem[]): FolderTreeNode[] {
     postProcessNode(root);
   }
 
-  rootNodes.sort((a, b) => {
-    if (a.isFolder !== b.isFolder) {
-      return a.isFolder ? -1 : 1;
-    }
-    return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-  });
+  rootNodes.sort(compareTreeNodes);
 
   return rootNodes;
 }
