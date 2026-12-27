@@ -106,8 +106,6 @@ export function generateUnifiedDiff(
   }
 
   // Group into chunks
-  let leftStart = 1;
-  let rightStart = 1;
   let leftCount = 0;
   let rightCount = 0;
   const chunkLines: string[] = [];
@@ -126,8 +124,10 @@ export function generateUnifiedDiff(
     }
   }
 
+  const leftStart = leftCount === 0 ? 0 : 1;
+  const rightStart = rightCount === 0 ? 0 : 1;
   lines.push(`@@ -${leftStart},${leftCount} +${rightStart},${rightCount} @@`);
-  lines.push(...chunkLines);
+  lines.push(...chunkLines, '');
 
   return lines.join('\n');
 }
