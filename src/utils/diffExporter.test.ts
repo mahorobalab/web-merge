@@ -22,6 +22,7 @@ describe('diffExporter', () => {
       expect(patch).toContain('-Banana');
       expect(patch).toContain('+Blueberry');
       expect(patch).toContain('+Date');
+      expect(patch.endsWith('+Date\n')).toBe(true);
     });
 
     it('handles empty left file (pure additions)', () => {
@@ -31,6 +32,7 @@ describe('diffExporter', () => {
       const patch = generateUnifiedDiff('empty.txt', 'new.txt', left, right);
       expect(patch).toContain('+Hello World');
       expect(patch).toContain('+Second Line');
+      expect(patch).toContain('@@ -0,0 +1,2 @@\n');
     });
 
     it('handles empty right file (pure deletions)', () => {
@@ -40,6 +42,7 @@ describe('diffExporter', () => {
       const patch = generateUnifiedDiff('old.txt', 'empty.txt', left, right);
       expect(patch).toContain('-Line 1');
       expect(patch).toContain('-Line 2');
+      expect(patch).toContain('@@ -1,2 +0,0 @@\n');
     });
   });
 
